@@ -7,10 +7,14 @@ find_package(OpenMP REQUIRED)
 find_library(LAPACKE_LIBRARY lapacke REQUIRED)
 set(BLA_VENDOR OpenBLAS)
 find_package(BLAS REQUIRED)
+find_package(CHAMELEON REQUIRED)
 
 add_executable(main main.c visualize.c)
 
 target_link_libraries(main PRIVATE MPI::MPI_C BLAS::BLAS)
+
+add_executable(chameleon_facto chameleon-facto.c)
+target_link_libraries(chameleon_facto PRIVATE CHAMELEON::chameleon BLAS::BLAS MPI::MPI_C)
 
 # Setup stars-h with customizable install path
 set(STARSH_DIR "" CACHE PATH "Path to stars-h installation directory")
@@ -29,6 +33,8 @@ if(STARSH_INCLUDE_DIR AND STARSH_LIBRARY)
     message(STATUS "Found stars-h library: ${STARSH_LIBRARY}")
     target_include_directories(main PRIVATE ${STARSH_INCLUDE_DIR})
     target_link_libraries(main PRIVATE ${STARSH_LIBRARY} OpenMP::OpenMP_C ${LAPACKE_LIBRARY} m)
+    target_include_directories(chameleon_facto PRIVATE ${STARSH_INCLUDE_DIR})
+    target_link_libraries(chameleon_facto PRIVATE ${STARSH_LIBRARY} OpenMP::OpenMP_C ${LAPACKE_LIBRARY} m)
 else()
     message(WARNING "stars-h not found. Please set STARSH_DIR to its installation path.")
 endif()
